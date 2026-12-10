@@ -67,3 +67,7 @@ cp extensions/ghostty/assets/current-space-windows extensions/finder/assets/curr
 
 - **Automation:** On first run, macOS will ask for permission for Tinycast to control **Ghostty** and/or **Finder**.
 - **Accessibility (optional):** Not required. If you keep windows of the same app open on multiple Spaces simultaneously and already have Accessibility enabled for Tinycast, the Swift helper uses it to match the exact window title on the current Space.
+
+## Related
+
+- [space-browser](https://github.com/kym6464/space-browser) — Space-aware macOS default browser router for Chrome so clicked links open in a new window on your current Space instead of yanking you to another Space, with temporary profile switching.
