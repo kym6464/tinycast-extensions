@@ -1,0 +1,35 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "slack-desktop",
+  "title": "Slack",
+  "description": "Summon or hide Slack on the current desktop (pairs with Dock -> Options -> Assign To -> All Desktops).",
+  "icon": "extension-icon.png",
+  "author": "local",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity",
+    "Communication"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "toggle-slack",
+      "title": "Toggle Slack",
+      "description": "Summon Slack to the current desktop, or hide it if already focused",
+      "mode": "no-view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop"
+  }
+}

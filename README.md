@@ -11,7 +11,8 @@ tinycast-extensions/
 └── extensions/
     ├── ghostty/                      # Space-aware Ghostty commands (dist/ ready for Tinycast)
     ├── finder/                       # Space-aware Finder commands (dist/ ready for Tinycast)
-    └── chrome/                       # Space-aware Google Chrome commands (dist/ ready for Tinycast)
+    ├── chrome/                       # Space-aware Google Chrome commands (dist/ ready for Tinycast)
+    └── slack/                        # Toggle / summon Slack on current desktop (dist/ ready for Tinycast)
 ```
 
 ## Extensions
@@ -48,6 +49,14 @@ Uses Ghostty’s native AppleScript API so new windows and tabs always stay insi
 
 When opening a new Chrome window, you can optionally set a **Profile Directory** in extension preferences (e.g., `Default`, `Profile 1`). If left blank, it uses [space-browser](https://github.com/kym6464/space-browser)'s default profile (`~/.config/space-browser/config.json`) if configured, or Chrome's active profile otherwise.
 
+### Slack (`extensions/slack`)
+
+Pairs with macOS’s native **Dock → right-click Slack → Options → Assign To → All Desktops** setting so you can treat Slack like a Space-aware drawer.
+
+- **Toggle Slack**
+  - If Slack is frontmost, hides it across all Spaces.
+  - Otherwise, summons/unhides Slack right on your current Space (zero permissions required).
+
 ## Install in Tinycast
 
 ### From GitHub (recommended)
@@ -57,6 +66,7 @@ When opening a new Chrome window, you can optionally set a **Profile Directory**
    - Ghostty: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/ghostty`
    - Finder: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/finder`
    - Chrome: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/chrome`
+   - Slack: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/slack`
 3. Expand the extension under **Installed** (or open **Settings → Shortcuts**) to bind global hotkeys to individual commands.
 
 *(Requires Apple Silicon; the bundled `current-space-windows` helper is compiled for `arm64`.)*
@@ -64,7 +74,7 @@ When opening a new Chrome window, you can optionally set a **Profile Directory**
 ### Build from source
 
 ```sh
-cd extensions/ghostty   # or extensions/finder, extensions/chrome
+cd extensions/ghostty   # or extensions/finder, extensions/chrome, extensions/slack
 pnpm install
 pnpm run build
 ```
