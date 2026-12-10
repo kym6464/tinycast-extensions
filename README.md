@@ -36,9 +36,19 @@ Uses Ghostty’s native AppleScript API so new windows and tabs always stay insi
   - If a Finder window exists on the current Space, focuses the most recently active one.
   - Otherwise, opens a new Finder window (defaults to your Home folder; configurable via extension preferences).
 
-## Build & Install in Tinycast
+## Install in Tinycast
 
-Build an extension:
+### From GitHub (recommended)
+
+1. Open **Tinycast → Settings → Extensions → Install from GitHub → Install…**
+2. Paste the URL for each extension you want:
+   - Ghostty: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/ghostty`
+   - Finder: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/finder`
+3. Expand the extension under **Installed** (or open **Settings → Shortcuts**) to bind global hotkeys to individual commands.
+
+*(Requires Apple Silicon; the bundled `current-space-windows` helper is compiled for `arm64`.)*
+
+### Build from source
 
 ```sh
 cd extensions/ghostty   # or extensions/finder
@@ -46,11 +56,7 @@ pnpm install
 pnpm run build
 ```
 
-Then install in Tinycast:
-
-1. Open **Tinycast → Settings → Extensions**.
-2. Click **Add from folder → Choose…** and select `extensions/<name>/dist`.
-3. Expand the extension under **Installed** (or open **Settings → Shortcuts**) to bind global hotkeys to individual commands.
+Then open **Tinycast → Settings → Extensions → Add from folder → Choose…** and select `extensions/<name>/dist`.
 
 ### Updating after edits
 
