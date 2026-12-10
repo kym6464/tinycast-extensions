@@ -10,7 +10,8 @@ tinycast-extensions/
 │   └── current-space-windows.swift   # Shared CGWindowList Space-detection helper
 └── extensions/
     ├── ghostty/                      # Space-aware Ghostty commands (dist/ ready for Tinycast)
-    └── finder/                       # Space-aware Finder commands (dist/ ready for Tinycast)
+    ├── finder/                       # Space-aware Finder commands (dist/ ready for Tinycast)
+    └── chrome/                       # Space-aware Google Chrome commands (dist/ ready for Tinycast)
 ```
 
 ## Extensions
@@ -36,6 +37,17 @@ Uses Ghostty’s native AppleScript API so new windows and tabs always stay insi
   - If a Finder window exists on the current Space, focuses the most recently active one.
   - Otherwise, opens a new Finder window (defaults to your Home folder; configurable via extension preferences).
 
+### Google Chrome (`extensions/chrome`)
+
+- **Focus or New Chrome Window**
+  - If a Chrome window exists on the current Space, focuses the most recently active one.
+  - Otherwise, opens a new Chrome window on the current Space.
+- **New Chrome Tab**
+  - If a Chrome window exists on the current Space, opens a new tab in it and focuses it.
+  - Otherwise, opens a new Chrome window on the current Space.
+
+When opening a new Chrome window, you can optionally set a **Profile Directory** in extension preferences (e.g., `Default`, `Profile 1`). If left blank, it uses [space-browser](https://github.com/kym6464/space-browser)'s default profile (`~/.config/space-browser/config.json`) if configured, or Chrome's active profile otherwise.
+
 ## Install in Tinycast
 
 ### From GitHub (recommended)
@@ -44,6 +56,7 @@ Uses Ghostty’s native AppleScript API so new windows and tabs always stay insi
 2. Paste the URL for each extension you want:
    - Ghostty: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/ghostty`
    - Finder: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/finder`
+   - Chrome: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/chrome`
 3. Expand the extension under **Installed** (or open **Settings → Shortcuts**) to bind global hotkeys to individual commands.
 
 *(Requires Apple Silicon; the bundled `current-space-windows` helper is compiled for `arm64`.)*
@@ -51,7 +64,7 @@ Uses Ghostty’s native AppleScript API so new windows and tabs always stay insi
 ### Build from source
 
 ```sh
-cd extensions/ghostty   # or extensions/finder
+cd extensions/ghostty   # or extensions/finder, extensions/chrome
 pnpm install
 pnpm run build
 ```
@@ -67,11 +80,12 @@ To rebuild the shared Swift helper after editing `shared/current-space-windows.s
 ```sh
 swiftc -O shared/current-space-windows.swift -o extensions/ghostty/assets/current-space-windows
 cp extensions/ghostty/assets/current-space-windows extensions/finder/assets/current-space-windows
+cp extensions/ghostty/assets/current-space-windows extensions/chrome/assets/current-space-windows
 ```
 
 ## Permissions
 
-- **Automation:** On first run, macOS will ask for permission for Tinycast to control **Ghostty** and/or **Finder**.
+- **Automation:** On first run, macOS will ask for permission for Tinycast to control **Ghostty**, **Finder**, and/or **Google Chrome**.
 - **Accessibility (optional):** Not required. If you keep windows of the same app open on multiple Spaces simultaneously and already have Accessibility enabled for Tinycast, the Swift helper uses it to match the exact window title on the current Space.
 
 ## Related

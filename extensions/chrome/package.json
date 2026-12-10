@@ -1,0 +1,51 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "chrome-desktop",
+  "title": "Google Chrome",
+  "description": "Space-aware Google Chrome commands: focus or create window, and open a new tab on the current desktop.",
+  "icon": "extension-icon.png",
+  "author": "local",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity",
+    "Web"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "focus-or-new-window",
+      "title": "Focus or New Chrome Window",
+      "description": "Focus a Chrome window on the current desktop, or create a new one",
+      "mode": "no-view"
+    },
+    {
+      "name": "new-tab-or-window",
+      "title": "New Chrome Tab",
+      "description": "Create a new tab in a Chrome window on the current desktop, or create a new window",
+      "mode": "no-view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "profileDirectory",
+      "type": "textfield",
+      "required": false,
+      "title": "Profile Directory for New Windows",
+      "placeholder": "Default, Profile 1, ...",
+      "description": "Optional Chrome profile directory for new windows. If blank, uses SpaceBrowser's default profile if configured, otherwise Chrome's active profile."
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop"
+  }
+}
