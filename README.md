@@ -1,0 +1,69 @@
+# Tinycast Extensions
+
+Personal Raycast-compatible extensions for [Tinycast](https://tinycast.dev), focused on Space-aware macOS workflows using native AppleScript APIs and a shared Swift window-detection helper.
+
+## Structure
+
+```
+tinycast-extensions/
+├── shared/
+│   └── current-space-windows.swift   # Shared CGWindowList Space-detection helper
+└── extensions/
+    ├── ghostty/                      # Space-aware Ghostty commands (dist/ ready for Tinycast)
+    └── finder/                       # Space-aware Finder commands (dist/ ready for Tinycast)
+```
+
+## Extensions
+
+### Ghostty (`extensions/ghostty`)
+
+Uses Ghostty’s native AppleScript API so new windows and tabs always stay inside a single Ghostty instance without spawning extra Dock icons.
+
+- **Focus or New Ghostty Window**
+  - If a Ghostty window exists on the current macOS Space (desktop), focuses the most recently active one.
+  - Otherwise, creates a new Ghostty window on the current Space.
+- **New Ghostty Tab**
+  - If a Ghostty window exists on the current Space, opens a new tab in it and focuses it.
+  - Otherwise, creates a new Ghostty window on the current Space.
+- **Open with Ghostty**
+  - Opens the currently selected Finder item(s) (resolving files to their parent directory, or falling back to the front Finder window’s folder if nothing is selected).
+  - If a tab/split on the current Space is already in that folder, focuses that existing tab instead of opening a duplicate.
+  - Otherwise, opens as new tab(s) in the current Space’s Ghostty window, or in a new window if none exists on the current Space.
+
+### Finder (`extensions/finder`)
+
+- **Focus or New Finder Window**
+  - If a Finder window exists on the current Space, focuses the most recently active one.
+  - Otherwise, opens a new Finder window (defaults to your Home folder; configurable via extension preferences).
+
+## Build & Install in Tinycast
+
+Build an extension:
+
+```sh
+cd extensions/ghostty   # or extensions/finder
+pnpm install
+pnpm run build
+```
+
+Then install in Tinycast:
+
+1. Open **Tinycast → Settings → Extensions**.
+2. Click **Add from folder → Choose…** and select `extensions/<name>/dist`.
+3. Expand the extension under **Installed** (or open **Settings → Shortcuts**) to bind global hotkeys to individual commands.
+
+### Updating after edits
+
+Tinycast copies the built bundle from `dist/` into its Application Support folder and does not auto-refresh folder installs. After editing an extension, run `pnpm run build` in its folder and re-add `dist/`.
+
+To rebuild the shared Swift helper after editing `shared/current-space-windows.swift`:
+
+```sh
+swiftc -O shared/current-space-windows.swift -o extensions/ghostty/assets/current-space-windows
+cp extensions/ghostty/assets/current-space-windows extensions/finder/assets/current-space-windows
+```
+
+## Permissions
+
+- **Automation:** On first run, macOS will ask for permission for Tinycast to control **Ghostty** and/or **Finder**.
+- **Accessibility (optional):** Not required. If you keep windows of the same app open on multiple Spaces simultaneously and already have Accessibility enabled for Tinycast, the Swift helper uses it to match the exact window title on the current Space.
