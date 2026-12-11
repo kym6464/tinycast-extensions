@@ -33,8 +33,11 @@ function getDisplayTitle(item: PinItem): string {
   return firstLine.length > 72 ? `${firstLine.slice(0, 72)}…` : firstLine;
 }
 
-function getSubtitle(item: PinItem): string {
+function getSubtitle(item: PinItem): string | undefined {
   if (item.kind === "link") {
+    if (!item.title?.trim() && detectLinkType(item.content).id === "web") {
+      return undefined;
+    }
     return item.content.replace(/^https?:\/\//i, "");
   }
   const lines = item.content
@@ -42,6 +45,7 @@ function getSubtitle(item: PinItem): string {
     .map((line) => line.trim())
     .filter(Boolean);
   const preview = item.title ? lines.join(" · ") : lines.slice(1).join(" · ");
+  if (!preview) return undefined;
   return preview.length > 80 ? `${preview.slice(0, 80)}…` : preview;
 }
 

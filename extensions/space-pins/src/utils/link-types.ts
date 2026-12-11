@@ -100,8 +100,7 @@ const DEFAULT_WEB_LINK: LinkTypeMatch = {
     if (!cleanPath || cleanPath === "/") {
       return host || url.toString();
     }
-    const shortPath = cleanPath.length > 36 ? `${cleanPath.slice(0, 36)}…` : cleanPath;
-    return `${host}${shortPath}`;
+    return `${host}${cleanPath}${url.search}`;
   },
 };
 
