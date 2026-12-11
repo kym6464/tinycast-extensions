@@ -86,7 +86,21 @@ async function openNewChromeWindow(profileDirectory?: string): Promise<void> {
   `);
 }
 
+async function bounceIfFrontmost(): Promise<boolean> {
+  const helperPath = path.join(environment.assetsPath, "current-space-windows");
+  try {
+    await execFileAsync(helperPath, ["--bounce-from", "Google Chrome"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function focusOrNewChromeWindow(profilePref?: string): Promise<void> {
+  if (await bounceIfFrontmost()) {
+    return;
+  }
+
   const { hasWindow, titles } = await getCurrentSpaceChromeWindows();
   if (!hasWindow) {
     await openNewChromeWindow(resolveProfileDirectory(profilePref));

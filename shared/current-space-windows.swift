@@ -1,37 +1,160 @@
+import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
 
-// Usage: current-space-windows <AppOwnerName>
-// Inspects on-screen normal windows on the current macOS Space(s) for the given app owner name.
-// Exits 0 if 1+ matching windows are on the current Space (printing each title on its own line,
-// front-to-back, when available), or exits 1 if none are on the current Space.
+@_silgen_name("CGSMainConnectionID")
+func CGSMainConnectionID() -> Int32
+
+@_silgen_name("CGSGetActiveSpace")
+func CGSGetActiveSpace(_ cid: Int32) -> UInt64
+
+@_silgen_name("CGSCopySpacesForWindows")
+func CGSCopySpacesForWindows(_ cid: Int32, _ selector: Int32, _ windowIDs: CFArray) -> CFArray
+
+// Usage:
+//   current-space-windows <AppOwnerName>
+//     Exits 0 if 1+ matching windows exist on the current Space (including hidden windows
+//     when the app is hidden), printing each title on its own line front-to-back; exits 1 otherwise.
+//
+//   current-space-windows --bounce-from <AppOwnerName>
+//     If <AppOwnerName> is currently frontmost, activates the next normal app window behind it
+//     on the current Space and exits 0 (even if no other window exists). Exits 1 if not frontmost.
+
+let ignoredBounceOwners: Set<String> = [
+    "Tinycast",
+    "SpaceBrowser",
+    "Window Server",
+    "Control Center",
+    "Notification Center",
+    "Dock",
+    "SystemUIServer",
+]
+
+func bounceIfFrontmost(targetOwner: String) -> Never {
+    // If Tinycast is still closing its palette, wait briefly for focus to return to the underlying app.
+    var frontmost = NSWorkspace.shared.frontmostApplication
+    var attempts = 0
+    while frontmost?.localizedName == "Tinycast" && attempts < 6 {
+        Thread.sleep(forTimeInterval: 0.025)
+        frontmost = NSWorkspace.shared.frontmostApplication
+        attempts += 1
+    }
+
+    guard let front = frontmost, front.localizedName == targetOwner else {
+        exit(1)
+    }
+
+    let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+    guard let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
+        exit(0)
+    }
+
+    for info in windowList {
+        guard let owner = info[kCGWindowOwnerName as String] as? String,
+              let pid = info[kCGWindowOwnerPID as String] as? pid_t,
+              pid != front.processIdentifier,
+              owner != targetOwner,
+              !ignoredBounceOwners.contains(owner),
+              let layer = info[kCGWindowLayer as String] as? Int,
+              layer == 0,
+              let bounds = info[kCGWindowBounds as String] as? [String: Any],
+              let width = bounds["Width"] as? Double,
+              let height = bounds["Height"] as? Double,
+              width >= 100 && height >= 100 else {
+            continue
+        }
+
+        if let nextApp = NSRunningApplication(processIdentifier: pid),
+           nextApp.activationPolicy == .regular {
+            nextApp.activate()
+            print("bounced")
+            exit(0)
+        }
+    }
+
+    print("none")
+    exit(0)
+}
+
 guard CommandLine.arguments.count >= 2 else {
-    fputs("Usage: current-space-windows <AppOwnerName>\n", stderr)
+    fputs("Usage: current-space-windows [--bounce-from] <AppOwnerName>\n", stderr)
     exit(2)
 }
-let targetOwner = CommandLine.arguments[1]
 
-let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-guard let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
-    exit(1)
+if CommandLine.arguments[1] == "--bounce-from" {
+    guard CommandLine.arguments.count >= 3 else {
+        fputs("Usage: current-space-windows --bounce-from <AppOwnerName>\n", stderr)
+        exit(2)
+    }
+    bounceIfFrontmost(targetOwner: CommandLine.arguments[2])
 }
 
-var matchedWindows: [[String: Any]] = []
-for info in windowList {
-    guard let owner = info[kCGWindowOwnerName as String] as? String,
-          owner == targetOwner,
-          let layer = info[kCGWindowLayer as String] as? Int,
-          layer == 0 else {
-        continue
+let targetOwner = CommandLine.arguments[1]
+
+func collectOnScreenMatches(owner targetOwner: String) -> [[String: Any]] {
+    let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+    guard let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
+        return []
     }
-    if let bounds = info[kCGWindowBounds as String] as? [String: Any],
-       let width = bounds["Width"] as? Double,
-       let height = bounds["Height"] as? Double,
-       width < 50 || height < 50 {
-        continue
+    var matches: [[String: Any]] = []
+    for info in windowList {
+        guard let owner = info[kCGWindowOwnerName as String] as? String,
+              owner == targetOwner,
+              let layer = info[kCGWindowLayer as String] as? Int,
+              layer == 0 else {
+            continue
+        }
+        if let bounds = info[kCGWindowBounds as String] as? [String: Any],
+           let width = bounds["Width"] as? Double,
+           let height = bounds["Height"] as? Double,
+           width < 50 || height < 50 {
+            continue
+        }
+        matches.append(info)
     }
-    matchedWindows.append(info)
+    return matches
+}
+
+func collectHiddenSpaceMatches(owner targetOwner: String) -> [[String: Any]] {
+    let hiddenPIDs = Set(
+        NSWorkspace.shared.runningApplications
+            .filter { $0.localizedName == targetOwner && $0.isHidden }
+            .map { $0.processIdentifier }
+    )
+    guard !hiddenPIDs.isEmpty else { return [] }
+
+    let cid = CGSMainConnectionID()
+    let activeSpace = CGSGetActiveSpace(cid)
+    let options: CGWindowListOption = [.optionAll, .excludeDesktopElements]
+    guard let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
+        return []
+    }
+
+    var matches: [[String: Any]] = []
+    for info in windowList {
+        guard let pid = info[kCGWindowOwnerPID as String] as? pid_t,
+              hiddenPIDs.contains(pid),
+              let layer = info[kCGWindowLayer as String] as? Int,
+              layer == 0,
+              let wid = info[kCGWindowNumber as String] as? Int,
+              let bounds = info[kCGWindowBounds as String] as? [String: Any],
+              let width = bounds["Width"] as? Double,
+              let height = bounds["Height"] as? Double,
+              width >= 50 && height >= 50 else {
+            continue
+        }
+        let spaces = CGSCopySpacesForWindows(cid, 0x7, [wid] as CFArray) as? [UInt64] ?? []
+        if spaces.contains(activeSpace) {
+            matches.append(info)
+        }
+    }
+    return matches
+}
+
+var matchedWindows = collectOnScreenMatches(owner: targetOwner)
+if matchedWindows.isEmpty {
+    matchedWindows = collectHiddenSpaceMatches(owner: targetOwner)
 }
 
 guard !matchedWindows.isEmpty else {

@@ -29,9 +29,23 @@ async function getCurrentSpaceFinderWindows(): Promise<{ hasWindow: boolean; tit
   }
 }
 
+async function bounceIfFrontmost(): Promise<boolean> {
+  const helperPath = path.join(environment.assetsPath, "current-space-windows");
+  try {
+    await execFileAsync(helperPath, ["--bounce-from", "Finder"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export default async function Command() {
   try {
     await closeMainWindow();
+
+    if (await bounceIfFrontmost()) {
+      return;
+    }
 
     const { defaultFolder } = getPreferenceValues<Preferences>();
     const targetFolder = defaultFolder && defaultFolder.trim() ? defaultFolder.trim() : os.homedir();

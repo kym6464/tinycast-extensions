@@ -24,11 +24,11 @@ tinycast-extensions/
 Uses Ghostty’s native AppleScript API so new windows and tabs always stay inside a single Ghostty instance without spawning extra Dock icons.
 
 - **Focus or New Ghostty Window**
-  - If a Ghostty window exists on the current macOS Space (desktop), focuses the most recently active one.
-  - Otherwise, creates a new Ghostty window on the current Space.
+  - If Ghostty is already frontmost, bounces focus back to the previous app on the current Space.
+  - Otherwise, focuses the most recently active Ghostty window on the current Space, or creates a new one.
 - **New Ghostty Tab**
-  - If a Ghostty window exists on the current Space, opens a new tab in it and focuses it.
-  - Otherwise, creates a new Ghostty window on the current Space.
+  - If a Ghostty window exists on the current Space, opens a new tab in `~` and focuses it.
+  - Otherwise, creates a new Ghostty window in `~` on the current Space.
 - **Open with Ghostty**
   - Opens the currently selected Finder item(s) (resolving files to their parent directory, or falling back to the front Finder window’s folder if nothing is selected).
   - If a tab/split on the current Space is already in that folder, focuses that existing tab instead of opening a duplicate.
@@ -37,14 +37,14 @@ Uses Ghostty’s native AppleScript API so new windows and tabs always stay insi
 ### Finder (`extensions/finder`)
 
 - **Focus or New Finder Window**
-  - If a Finder window exists on the current Space, focuses the most recently active one.
-  - Otherwise, opens a new Finder window (defaults to your Home folder; configurable via extension preferences).
+  - If Finder is already frontmost, bounces focus back to the previous app on the current Space.
+  - Otherwise, focuses the most recently active Finder window on the current Space, or opens a new one (defaults to your Home folder; configurable via extension preferences).
 
 ### Google Chrome (`extensions/chrome`)
 
 - **Focus or New Chrome Window**
-  - If a Chrome window exists on the current Space, focuses the most recently active one.
-  - Otherwise, opens a new Chrome window on the current Space.
+  - If Chrome is already frontmost, bounces focus back to the previous app on the current Space.
+  - Otherwise, focuses the most recently active Chrome window on the current Space, or opens a new one.
 - **New Chrome Tab**
   - If a Chrome window exists on the current Space, opens a new tab in it and focuses it.
   - Otherwise, opens a new Chrome window on the current Space.
@@ -56,7 +56,7 @@ When opening a new Chrome window, you can optionally set a **Profile Directory**
 Pairs with macOS’s native **Dock → right-click Slack → Options → Assign To → All Desktops** setting so you can treat Slack like a Space-aware drawer.
 
 - **Toggle Slack**
-  - If Slack is frontmost, hides it across all Spaces.
+  - If Slack is already frontmost, bounces focus back to the previous app on the current Space.
   - Otherwise, summons/unhides Slack right on your current Space (zero permissions required).
 
 ### Space Pins (`extensions/space-pins`)
@@ -102,9 +102,11 @@ Tinycast copies the built bundle from `dist/` into its Application Support folde
 To rebuild the shared Swift helper after editing `shared/current-space-windows.swift`:
 
 ```sh
-swiftc -O shared/current-space-windows.swift -o extensions/ghostty/assets/current-space-windows
+swiftc -O -framework AppKit -framework ApplicationServices -framework CoreGraphics \
+  shared/current-space-windows.swift -o extensions/ghostty/assets/current-space-windows
 cp extensions/ghostty/assets/current-space-windows extensions/finder/assets/current-space-windows
 cp extensions/ghostty/assets/current-space-windows extensions/chrome/assets/current-space-windows
+cp extensions/ghostty/assets/current-space-windows extensions/slack/assets/current-space-windows
 swiftc -O shared/current-space-info.swift -o extensions/space-pins/assets/current-space-info
 ```
 

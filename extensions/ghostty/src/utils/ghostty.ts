@@ -40,7 +40,21 @@ export async function getCurrentSpaceWindows(): Promise<CurrentSpaceWindows> {
   }
 }
 
+export async function bounceIfFrontmost(): Promise<boolean> {
+  const helperPath = path.join(environment.assetsPath, "current-space-windows");
+  try {
+    await execFileAsync(helperPath, ["--bounce-from", "Ghostty"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function focusOrNewGhosttyWindow(): Promise<void> {
+  if (await bounceIfFrontmost()) {
+    return;
+  }
+
   const { hasWindow, titles } = await getCurrentSpaceWindows();
   const titleLiteral = appleScriptString(titles[0] ?? "");
 
