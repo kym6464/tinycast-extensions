@@ -7,7 +7,6 @@ interface PinFormProps {
   spaceUUID: string;
   spaceLabel: string;
   existing?: PinItem;
-  initialKind?: PinKind;
   onSaved?: (store: SpacePinsStore) => void;
   closeOnSubmit?: boolean;
 }
@@ -16,12 +15,10 @@ export function PinForm({
   spaceUUID,
   spaceLabel,
   existing,
-  initialKind,
   onSaved,
   closeOnSubmit = false,
 }: PinFormProps) {
   const { pop } = useNavigation();
-  const [kind, setKind] = useState<PinKind>(existing?.kind ?? initialKind ?? "link");
   const [title, setTitle] = useState<string>(existing?.title ?? "");
   const [content, setContent] = useState<string>(existing?.content ?? "");
   const [contentError, setContentError] = useState<string | undefined>();
@@ -34,7 +31,6 @@ export function PinForm({
         if (cancelled || !clip) return;
         const trimmed = clip.trim();
         if (looksLikeUrl(trimmed)) {
-          setKind("link");
           setContent((prev) => (prev ? prev : trimmed));
         }
       })
@@ -46,29 +42,27 @@ export function PinForm({
     };
   }, [existing]);
 
-  const linkPreview = kind === "link" && content.trim() ? detectLinkType(content) : undefined;
+  const trimmedContent = content.trim();
+  const detectedKind: PinKind = looksLikeUrl(trimmedContent) ? "link" : "note";
+  const linkPreview = detectedKind === "link" && trimmedContent ? detectLinkType(trimmedContent) : undefined;
+
   const titlePlaceholder =
-    kind === "link" && content.trim()
-      ? `Optional (defaults to "${getDefaultLinkTitle(content)}")`
-      : kind === "note"
-        ? "Optional (defaults to first line of note)"
+    detectedKind === "link" && trimmedContent
+      ? `Optional (defaults to "${getDefaultLinkTitle(trimmedContent)}")`
+      : trimmedContent
+        ? "Optional (defaults to first line)"
         : "Optional display name";
 
   async function handleSubmit() {
-    const trimmedContent = content.trim();
     if (!trimmedContent) {
-      setContentError(kind === "link" ? "URL is required" : "Note text is required");
+      setContentError("Enter a URL or note");
       return;
     }
 
-    let normalizedContent = trimmedContent;
-    if (kind === "link" && !/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(normalizedContent)) {
-      normalizedContent = `https://${normalizedContent}`;
-    }
-
+    const kind: PinKind = looksLikeUrl(trimmedContent) ? "link" : "note";
     const updated = existing
-      ? updatePin(spaceUUID, existing.id, { kind, title, content: normalizedContent })
-      : addPin(spaceUUID, { kind, title, content: normalizedContent });
+      ? updatePin(spaceUUID, existing.id, { kind, title, content: trimmedContent })
+      : addPin(spaceUUID, { kind, title, content: trimmedContent });
 
     onSaved?.(updated);
 
@@ -95,18 +89,17 @@ export function PinForm({
         </ActionPanel>
       }
     >
-      <Form.Dropdown
-        id="kind"
-        title="Type"
-        value={kind}
+      <Form.TextArea
+        id="content"
+        title="Link or Note"
+        placeholder="Paste a URL (https://..., slack://...) or type a note..."
+        value={content}
+        error={contentError}
         onChange={(value) => {
-          setKind(value as PinKind);
-          setContentError(undefined);
+          setContent(value);
+          if (contentError) setContentError(undefined);
         }}
-      >
-        <Form.Dropdown.Item value="link" title="Link" icon={Icon.Link} />
-        <Form.Dropdown.Item value="note" title="Note" icon={Icon.Document} />
-      </Form.Dropdown>
+      />
 
       <Form.TextField
         id="title"
@@ -116,34 +109,11 @@ export function PinForm({
         onChange={setTitle}
       />
 
-      {kind === "link" ? (
-        <Form.TextField
-          id="content"
-          title="URL"
-          placeholder="https://... or slack://..."
-          value={content}
-          error={contentError}
-          onChange={(value) => {
-            setContent(value);
-            if (contentError) setContentError(undefined);
-          }}
+      {trimmedContent ? (
+        <Form.Description
+          title="Detected"
+          text={linkPreview ? `${linkPreview.label} link` : "Note"}
         />
-      ) : (
-        <Form.TextArea
-          id="content"
-          title="Note"
-          placeholder="Write context, commands, or markdown notes for this Space..."
-          value={content}
-          error={contentError}
-          onChange={(value) => {
-            setContent(value);
-            if (contentError) setContentError(undefined);
-          }}
-        />
-      )}
-
-      {linkPreview ? (
-        <Form.Description title="Detected Type" text={`${linkPreview.label} (icon auto-assigned)`} />
       ) : null}
     </Form>
   );

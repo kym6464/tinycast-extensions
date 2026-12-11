@@ -143,12 +143,6 @@ export default function Command() {
           target={<PinForm spaceUUID={activeUUID} spaceLabel={activeLabel} onSaved={setStore} />}
         />
         <Action.Push
-          title="Pin Note"
-          icon={Icon.Document}
-          shortcut={{ modifiers: ["cmd", "shift"], key: "n" }}
-          target={<PinForm spaceUUID={activeUUID} spaceLabel={activeLabel} initialKind="note" onSaved={setStore} />}
-        />
-        <Action.Push
           title="Rename Current Space"
           icon={Icon.Tag}
           shortcut={{ modifiers: ["cmd"], key: "r" }}
