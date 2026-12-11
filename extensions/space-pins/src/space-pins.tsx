@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Action,
   ActionPanel,
+  closeMainWindow,
   Color,
   Icon,
   List,
@@ -102,6 +103,7 @@ export default function Command() {
 
   async function handleOpenLink(url: string) {
     try {
+      await closeMainWindow();
       await open(url);
     } catch (error) {
       await showToast({
