@@ -262,13 +262,27 @@ export default function Command() {
       navigationTitle={activeLabel}
       searchBarPlaceholder={`Search pins in ${activeLabel}...`}
     >
-      {currentItems.length === 0 && !showOtherSpaces ? (
-        <List.EmptyView
-          icon={Icon.Pin}
-          title={`No pins in ${activeLabel}`}
-          description="Press Enter or ⌘N to pin a link or note to this Space, or ⌘R to name it."
-          actions={
-            activeUUID ? (
+      {currentItems.length > 0 ? (
+        <List.Section
+          title={activeLabel}
+          subtitle={`${currentItems.length} ${currentItems.length === 1 ? "pin" : "pins"}`}
+        >
+          {currentItems.map((item) => renderPinItem(activeUUID, activeLabel, item, true))}
+        </List.Section>
+      ) : null}
+
+      {activeUUID ? (
+        <List.Section
+          title={currentItems.length === 0 ? activeLabel : "Actions"}
+          subtitle={currentItems.length === 0 ? "No pins yet" : undefined}
+        >
+          <List.Item
+            key="action:new-pin"
+            icon={{ source: Icon.Plus, tintColor: Color.Blue }}
+            title="New Pin…"
+            subtitle="Pin a link or note to this Space"
+            keywords={["add", "create", "pin", "new", "link", "note"]}
+            actions={
               <ActionPanel>
                 <Action.Push
                   title="Pin Link or Note"
@@ -277,17 +291,71 @@ export default function Command() {
                 />
                 {renderGlobalActions()}
               </ActionPanel>
-            ) : undefined
-          }
-        />
-      ) : (
-        <List.Section
-          title={activeLabel}
-          subtitle={`${currentItems.length} ${currentItems.length === 1 ? "pin" : "pins"}`}
-        >
-          {currentItems.map((item) => renderPinItem(activeUUID, activeLabel, item, true))}
+            }
+          />
+          <List.Item
+            key="action:rename-space"
+            icon={{ source: Icon.Tag, tintColor: Color.SecondaryText }}
+            title="Rename Space…"
+            subtitle={activeRecord?.name ? `Currently "${activeRecord.name}"` : `Give Desktop ${activeIndex ?? 1} a name`}
+            keywords={["name", "rename", "space", "desktop", "label"]}
+            actions={
+              <ActionPanel>
+                <Action.Push
+                  title="Rename Current Space"
+                  icon={Icon.Tag}
+                  target={
+                    <RenameSpaceForm
+                      spaceUUID={activeUUID}
+                      desktopIndex={activeIndex ?? 1}
+                      currentName={activeRecord?.name}
+                      onRenamed={setStore}
+                    />
+                  }
+                />
+                {renderGlobalActions()}
+              </ActionPanel>
+            }
+          />
+          {otherSpaceEntries.length > 0 ? (
+            <List.Item
+              key="action:toggle-other-spaces"
+              icon={showOtherSpaces ? Icon.EyeDisabled : Icon.Eye}
+              title={showOtherSpaces ? "Hide Other Spaces" : `Show Other Spaces (${otherSpaceEntries.length})`}
+              keywords={["other", "spaces", "all", "show", "hide"]}
+              actions={
+                <ActionPanel>
+                  <Action
+                    title={showOtherSpaces ? "Hide Other Spaces" : "Show Other Spaces"}
+                    icon={showOtherSpaces ? Icon.EyeDisabled : Icon.Eye}
+                    onAction={() => setShowOtherSpaces((prev) => !prev)}
+                  />
+                  {renderGlobalActions()}
+                </ActionPanel>
+              }
+            />
+          ) : null}
+          {closedSpaceCount > 0 ? (
+            <List.Item
+              key="action:cleanup-closed"
+              icon={{ source: Icon.Trash, tintColor: Color.Red }}
+              title={`Clean Up Closed Spaces (${closedSpaceCount})`}
+              keywords={["clean", "cleanup", "closed", "delete", "prune"]}
+              actions={
+                <ActionPanel>
+                  <Action
+                    title="Clean Up Closed Spaces"
+                    icon={Icon.Trash}
+                    style={Action.Style.Destructive}
+                    onAction={handleCleanupClosed}
+                  />
+                  {renderGlobalActions()}
+                </ActionPanel>
+              }
+            />
+          ) : null}
         </List.Section>
-      )}
+      ) : null}
 
       {showOtherSpaces
         ? otherSpaceEntries.map(([uuid, rec]) => {
