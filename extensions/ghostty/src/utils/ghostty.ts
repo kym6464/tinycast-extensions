@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { environment } from "@raycast/api";
@@ -78,6 +79,7 @@ export async function focusOrNewGhosttyWindow(): Promise<void> {
 export async function newTabOrGhosttyWindow(): Promise<void> {
   const { hasWindow, titles } = await getCurrentSpaceWindows();
   const titleLiteral = appleScriptString(titles[0] ?? "");
+  const homeLiteral = appleScriptString(os.homedir());
 
   await runAppleScript(`
     if not (application "Ghostty" is running) then
@@ -86,6 +88,8 @@ export async function newTabOrGhosttyWindow(): Promise<void> {
     end if
 
     tell application "Ghostty"
+      set cfg to new surface configuration
+      set initial working directory of cfg to ${homeLiteral}
       if ${hasWindow ? "true" : "false"} and (count of windows) > 0 then
         set targetWin to missing value
         set targetTitle to ${titleLiteral}
@@ -100,12 +104,12 @@ export async function newTabOrGhosttyWindow(): Promise<void> {
         if targetWin is missing value then
           set targetWin to front window
         end if
-        set newTab to new tab in targetWin
+        set newTab to new tab in targetWin with configuration cfg
         select tab newTab
         activate window targetWin
         activate
       else
-        set newWin to new window
+        set newWin to new window with configuration cfg
         activate window newWin
         activate
       end if
