@@ -7,12 +7,14 @@ Personal Raycast-compatible extensions for [Tinycast](https://tinycast.dev), foc
 ```
 tinycast-extensions/
 ├── shared/
-│   └── current-space-windows.swift   # Shared CGWindowList Space-detection helper
+│   ├── current-space-windows.swift   # Shared CGWindowList Space-detection helper
+│   └── current-space-info.swift      # CoreGraphics active Space UUID & index helper
 └── extensions/
     ├── ghostty/                      # Space-aware Ghostty commands (dist/ ready for Tinycast)
     ├── finder/                       # Space-aware Finder commands (dist/ ready for Tinycast)
     ├── chrome/                       # Space-aware Google Chrome commands (dist/ ready for Tinycast)
-    └── slack/                        # Toggle / summon Slack on current desktop (dist/ ready for Tinycast)
+    ├── slack/                        # Toggle / summon Slack on current desktop (dist/ ready for Tinycast)
+    └── space-pins/                   # Per-Space pinned links, notes, and Space naming (dist/ ready for Tinycast)
 ```
 
 ## Extensions
@@ -57,6 +59,17 @@ Pairs with macOS’s native **Dock → right-click Slack → Options → Assign 
   - If Slack is frontmost, hides it across all Spaces.
   - Otherwise, summons/unhides Slack right on your current Space (zero permissions required).
 
+### Space Pins (`extensions/space-pins`)
+
+Lightweight per-Space task state stored in `~/.config/space-pins/pins.json` and keyed by each macOS Space’s persistent UUID.
+
+- **Space Pins**
+  - Lists links and notes pinned to the current Space, with optional friendly Space naming (`⌘R`, e.g., `Auth refactor · Desktop 2`).
+  - Auto-detects link types and assigns icons for **Slack**, **Jira**, **Google Cloud**, generic web links (**Chrome**), and **Notes** (document icon).
+  - Supports opening links (flows straight through [space-browser](https://github.com/kym6464/space-browser)), viewing/copying full notes, editing (`⌘E`), deleting (`⌘⌫`), viewing other Spaces (`⌘O`), moving pins to the current Space (`⌘M`), and cleaning up closed Spaces.
+- **Pin to Current Space**
+  - Quick form to pin a link (auto-filled from clipboard if it’s a URL) or note with an optional display name.
+
 ## Install in Tinycast
 
 ### From GitHub (recommended)
@@ -67,6 +80,7 @@ Pairs with macOS’s native **Dock → right-click Slack → Options → Assign 
    - Finder: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/finder`
    - Chrome: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/chrome`
    - Slack: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/slack`
+   - Space Pins: `https://github.com/kym6464/tinycast-extensions/tree/main/extensions/space-pins`
 3. Expand the extension under **Installed** (or open **Settings → Shortcuts**) to bind global hotkeys to individual commands.
 
 *(Requires Apple Silicon; the bundled `current-space-windows` helper is compiled for `arm64`.)*
@@ -74,7 +88,7 @@ Pairs with macOS’s native **Dock → right-click Slack → Options → Assign 
 ### Build from source
 
 ```sh
-cd extensions/ghostty   # or extensions/finder, extensions/chrome, extensions/slack
+cd extensions/ghostty   # or extensions/finder, extensions/chrome, extensions/slack, extensions/space-pins
 pnpm install
 pnpm run build
 ```
@@ -91,6 +105,7 @@ To rebuild the shared Swift helper after editing `shared/current-space-windows.s
 swiftc -O shared/current-space-windows.swift -o extensions/ghostty/assets/current-space-windows
 cp extensions/ghostty/assets/current-space-windows extensions/finder/assets/current-space-windows
 cp extensions/ghostty/assets/current-space-windows extensions/chrome/assets/current-space-windows
+swiftc -O shared/current-space-info.swift -o extensions/space-pins/assets/current-space-info
 ```
 
 ## Permissions

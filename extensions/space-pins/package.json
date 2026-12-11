@@ -1,0 +1,42 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "space-pins",
+  "title": "Space Pins",
+  "description": "Pin links and notes to the current macOS Space, name your Spaces, and open Slack/Jira/GCP/web links right where you work.",
+  "icon": "extension-icon.png",
+  "author": "local",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity",
+    "System"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "space-pins",
+      "title": "Space Pins",
+      "description": "View and open links and notes pinned to the current macOS Space",
+      "mode": "view"
+    },
+    {
+      "name": "pin-to-space",
+      "title": "Pin to Current Space",
+      "description": "Quickly pin a link (auto-filled from clipboard) or note to the current macOS Space",
+      "mode": "view"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop"
+  }
+}
